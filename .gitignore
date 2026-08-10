@@ -41,3 +41,10 @@ Thumbs.db
 .env
 .env.local
 .env.*.local
+
+# Deploy temp (vercel, heroku, etc)
+.vercel/
+.vercelignore
+.heroku/
+.render/
+
