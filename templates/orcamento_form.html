@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-file-invoice-dollar"></i> Novo Orcamento</h1>
+</div>
+
+<form method="POST" class="form-card">
+    <div class="form-section">
+        <h3><i class="fas fa-user"></i> Cliente</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Cliente</label>
+                <select name="cliente_id" id="cliente_select" class="form-control" onchange="toggleNovoCliente(this)">
+                    <option value="novo">+ Novo Cliente</option>
+                    {% for c in clientes %}
+                    <option value="{{ c.id }}">{{ c.nome }} - {{ c.telefone }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div id="novo-cliente-fields">
+            <div class="form-row">
+                <div class="form-group"><label>Nome *</label><input type="text" name="nome_cliente" class="form-control"></div>
+                <div class="form-group"><label>Telefone</label><input type="text" name="telefone_cliente" class="form-control"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <div class="form-group">
+            <label>Descricao</label>
+            <textarea name="descricao" class="form-control" rows="3" placeholder="Descreva os servicos/produtos do orcamento..."></textarea>
+        </div>
+        <div class="form-group">
+            <label>Validade</label>
+            <input type="date" name="validade" class="form-control">
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a href="{{ url_for('orcamentos') }}" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Criar Orcamento</button>
+    </div>
+</form>
+
+<script>
+function toggleNovoCliente(sel) {
+    document.getElementById('novo-cliente-fields').style.display = sel.value === 'novo' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="welcome-card">
+    <h1>{{ saudacao }}, {{ config.nome_empresa }} 👋</h1>
+    <p>Aqui esta o resumo das suas ordens de servico</p>
+</div>
+
+<div class="tabs-bar">
+    <button class="tab active"><i class="fas fa-list"></i> Listagem</button>
+    <button class="tab"><i class="fas fa-chart-bar"></i> Graficos</button>
+    <button class="tab"><i class="fas fa-users"></i> Comissoes</button>
+</div>
+
+<div class="filter-pills">
+    <a href="{{ url_for('ordens_servico', filtro='hoje') }}" class="pill {% if filtro == 'hoje' %}active{% endif %}">Hoje <span class="pill-count">{{ hoje_count }}</span></a>
+    <a href="{{ url_for('ordens_servico', filtro='andamento') }}" class="pill {% if filtro == 'andamento' %}active{% endif %}">Em Andamento <span class="pill-count">{{ andamento_count }}</span></a>
+    <a href="{{ url_for('ordens_servico', filtro='prontas') }}" class="pill {% if filtro == 'prontas' %}active{% endif %}">Prontas <span class="pill-count">{{ prontas_count }}</span></a>
+    <a href="{{ url_for('ordens_servico', filtro='entregues') }}" class="pill {% if filtro == 'entregues' %}active{% endif %}">Entregues c/ Reparo <span class="pill-count">{{ entregues_count }}</span></a>
+    <a href="{{ url_for('ordens_servico', filtro='todas') }}" class="pill {% if filtro == 'todas' %}active{% endif %}">Todas <span class="pill-count">{{ todas_count }}</span></a>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>N° OS</th>
+                <th>CLIENTE</th>
+                <th>TELEFONE</th>
+                <th>APARELHO</th>
+                <th>STATUS</th>
+                <th>ENTRADA</th>
+                <th>PREVISAO</th>
+                <th>TOTAL</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for os in ordens %}
+            <tr onclick="window.location='{{ url_for('detalhe_os', os_id=os.id) }}'" class="clickable-row">
+                <td><strong>{{ os.numero }}</strong></td>
+                <td>{{ os.cliente.nome }}</td>
+                <td>{{ os.cliente.telefone }}</td>
+                <td>{{ os.marca }} {{ os.modelo }}</td>
+                <td><span class="status-badge status-{{ os.status }}">{{ STATUS_LABELS.get(os.status, os.status) }}</span></td>
+                <td>{{ os.data_entrada.strftime('%d/%m/%Y') if os.data_entrada else '-' }}</td>
+                <td>{{ os.data_previsao.strftime('%d/%m/%Y') if os.data_previsao else '-' }}</td>
+                <td><strong>R$ {{ '%.2f'|format(os.valor_final) }}</strong></td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" class="empty-state">
+                    <i class="fas fa-clipboard-list fa-3x"></i>
+                    <p>Nenhuma OS encontrada</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

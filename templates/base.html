@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ config.nome_empresa if config else 'Assistencia Tecnica' }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-circle{% if logo_url %} has-logo{% endif %}">
+                    {% if logo_url %}
+                    <img src="{{ logo_url }}" alt="{{ config.nome_empresa }}">
+                    {% else %}
+                    <i class="fas fa-mobile-alt"></i>
+                    {% endif %}
+                </div>
+                <div class="logo-text">
+                    <h2>{{ config.nome_empresa if config else 'Assistencia' }}</h2>
+                    <small>Sistema OS</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('ordens_servico') }}" class="nav-item {% if request.endpoint == 'ordens_servico' or request.endpoint == 'detalhe_os' or request.endpoint == 'nova_os' %}active{% endif %}">
+                    <i class="fas fa-clipboard-list"></i> Ordens de Servico
+                </a>
+                <a href="{{ url_for('orcamentos') }}" class="nav-item {% if request.endpoint in ['orcamentos', 'novo_orcamento', 'detalhe_orcamento'] %}active{% endif %}">
+                    <i class="fas fa-file-invoice-dollar"></i> Orcamentos
+                </a>
+                <a href="{{ url_for('vendas') }}" class="nav-item {% if request.endpoint in ['vendas', 'nova_venda'] %}active{% endif %}">
+                    <i class="fas fa-shopping-cart"></i> Vendas
+                </a>
+                <a href="{{ url_for('caixa') }}" class="nav-item {% if request.endpoint == 'caixa' %}active{% endif %}">
+                    <i class="fas fa-dollar-sign"></i> Caixa
+                    {% set cs = caixa_status if caixa_status is defined else none %}
+                    {% if cs and cs.aberto %}
+                    <span class="badge-status open"><i class="fas fa-circle"></i> Aberto</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('clientes') }}" class="nav-item {% if request.endpoint in ['clientes', 'novo_cliente', 'editar_cliente'] %}active{% endif %}">
+                    <i class="fas fa-users"></i> Clientes/Remarketing
+                </a>
+                <a href="{{ url_for('estoque') }}" class="nav-item {% if request.endpoint in ['estoque', 'novo_produto', 'editar_produto'] %}active{% endif %}">
+                    <i class="fas fa-boxes-stacked"></i> Estoque
+                </a>
+                <a href="{{ url_for('agenda') }}" class="nav-item {% if request.endpoint == 'agenda' %}active{% endif %}">
+                    <i class="fas fa-calendar-alt"></i> Agenda
+                </a>
+                <a href="{{ url_for('configuracoes') }}" class="nav-item {% if request.endpoint == 'configuracoes' %}active{% endif %}">
+                    <i class="fas fa-cog"></i> Configuracoes
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="busca-global" placeholder="Buscar OS, cliente, aparelho..." autocomplete="off">
+                    <div id="busca-resultados" class="search-results"></div>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn-icon" id="toggle-theme" title="Tema"><i class="fas fa-sun"></i></button>
+                    <a href="{{ url_for('nova_os') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Nova OS</a>
+                    <div class="user-menu">
+                        <span class="user-avatar">{{ current_user.nome[:2]|upper }}</span>
+                        <div class="user-dropdown">
+                            <span>{{ current_user.nome }}</span>
+                            <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Sair</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-container">
+                {% for category, message in messages %}
+                <div class="flash-msg flash-{{ category }}">
+                    <span>{{ message }}</span>
+                    <button class="flash-close" onclick="this.parentElement.remove()">&times;</button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <!-- Page Content -->
+            <div class="page-content">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    {% else %}
+    {% block fullpage %}{% endblock %}
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

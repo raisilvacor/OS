@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Clientes / Remarketing</h1>
+        <p>Gestao de clientes e remarketing via WhatsApp</p>
+    </div>
+    <a href="{{ url_for('novo_cliente') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Novo Cliente</a>
+</div>
+
+<div class="filter-bar">
+    <div class="search-filter">
+        <form method="GET" action="{{ url_for('clientes') }}" class="inline-form">
+            <div class="input-icon">
+                <i class="fas fa-search"></i>
+                <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar por nome ou telefone..." class="form-control">
+            </div>
+            <select name="classificacao" class="form-control" onchange="this.form.submit()">
+                <option value="">Todas as classificacoes</option>
+                <option value="vip" {% if classificacao == 'vip' %}selected{% endif %}>VIP</option>
+                <option value="regular" {% if classificacao == 'regular' %}selected{% endif %}>Regular</option>
+                <option value="novo" {% if classificacao == 'novo' %}selected{% endif %}>Novo</option>
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>NOME</th>
+                <th>CLASSIFICACAO</th>
+                <th>TELEFONE</th>
+                <th>EMAIL</th>
+                <th>CPF</th>
+                <th>OS</th>
+                <th>CADASTRO</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cli in clientes %}
+            <tr>
+                <td><strong>{{ cli.nome }}</strong></td>
+                <td>{{ cli.classificacao or '---' }}</td>
+                <td>{{ cli.telefone }}</td>
+                <td>{{ cli.email or '-' }}</td>
+                <td>{{ cli.cpf or '-' }}</td>
+                <td><span class="badge badge-primary">{{ cli.ordens|length }}</span></td>
+                <td>{{ cli.criado_em.strftime('%d/%m/%Y') }}</td>
+                <td>
+                    <div class="action-menu">
+                        <button class="btn-icon-sm"><i class="fas fa-ellipsis-h"></i></button>
+                        <div class="dropdown-menu">
+                            <a href="{{ url_for('editar_cliente', cli_id=cli.id) }}"><i class="fas fa-edit"></i> Editar</a>
+                            <form method="POST" action="{{ url_for('excluir_cliente', cli_id=cli.id) }}" onsubmit="return confirm('Excluir cliente?')">
+                                <button type="submit"><i class="fas fa-trash"></i> Excluir</button>
+                            </form>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="empty-state"><i class="fas fa-users fa-3x"></i><p>Nenhum cliente cadastrado</p></td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

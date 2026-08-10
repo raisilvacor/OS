@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-plus-circle"></i> Nova Ordem de Servico</h1>
+</div>
+
+<form method="POST" class="form-card">
+    <div class="form-section">
+        <h3><i class="fas fa-user"></i> Dados do Cliente</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Cliente Existente</label>
+                <select name="cliente_id" id="cliente_select" class="form-control" onchange="toggleNovoCliente(this)">
+                    <option value="novo">+ Novo Cliente</option>
+                    {% for c in clientes %}
+                    <option value="{{ c.id }}">{{ c.nome }} - {{ c.telefone }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div id="novo-cliente-fields">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nome *</label>
+                    <input type="text" name="nome_cliente" class="form-control" placeholder="Nome do cliente">
+                </div>
+                <div class="form-group">
+                    <label>Telefone</label>
+                    <input type="text" name="telefone_cliente" class="form-control" placeholder="(00) 00000-0000">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>CPF</label>
+                    <input type="text" name="cpf_cliente" class="form-control" placeholder="000.000.000-00">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email_cliente" class="form-control" placeholder="email@exemplo.com">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h3><i class="fas fa-mobile-alt"></i> Informacoes do Aparelho</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Marca</label>
+                <input type="text" name="marca" class="form-control" placeholder="Ex: Samsung, Apple, Motorola">
+            </div>
+            <div class="form-group">
+                <label>Modelo</label>
+                <input type="text" name="modelo" class="form-control" placeholder="Ex: Galaxy S21, iPhone 14">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Senha do Aparelho</label>
+                <input type="text" name="senha_aparelho" class="form-control" placeholder="Senha de desbloqueio">
+            </div>
+            <div class="form-group">
+                <label>Tecnico Responsavel</label>
+                <select name="tecnico_id" class="form-control">
+                    <option value="">Selecione...</option>
+                    {% for t in tecnicos %}
+                    <option value="{{ t.id }}">{{ t.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Defeito Relatado</label>
+            <textarea name="defeito_relatado" class="form-control" rows="3" placeholder="Descreva o defeito do aparelho..."></textarea>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h3><i class="fas fa-calendar"></i> Datas e Valores</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Previsao de Entrega</label>
+                <input type="datetime-local" name="data_previsao" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Orcamento (R$)</label>
+                <input type="number" step="0.01" name="valor_orcamento" class="form-control" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label>Garantia (dias)</label>
+                <input type="number" name="garantia_dias" class="form-control" value="90">
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <div class="form-group">
+            <label>Observacoes</label>
+            <textarea name="observacoes" class="form-control" rows="3" placeholder="Observacoes adicionais..."></textarea>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a href="{{ url_for('ordens_servico') }}" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Criar OS</button>
+    </div>
+</form>
+
+<script>
+function toggleNovoCliente(sel) {
+    document.getElementById('novo-cliente-fields').style.display = sel.value === 'novo' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

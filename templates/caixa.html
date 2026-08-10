@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Caixa</h1>
+        <p>{{ data_sel.strftime('%A, %d de %B de %Y') if data_sel else '' }}</p>
+    </div>
+    <div class="header-actions">
+        {% if caixa_status.aberto %}
+        <form method="POST" action="{{ url_for('encerrar_caixa') }}" onsubmit="return confirm('Encerrar expediente?')">
+            <button class="btn btn-outline"><i class="fas fa-check-circle"></i> Encerrar Expediente</button>
+        </form>
+        {% else %}
+        <form method="POST" action="{{ url_for('abrir_caixa') }}">
+            <button class="btn btn-primary"><i class="fas fa-door-open"></i> Abrir Caixa</button>
+        </form>
+        {% endif %}
+        <button class="btn btn-outline" onclick="document.getElementById('modal-saida').style.display='flex'">- Saida</button>
+        <button class="btn btn-primary" onclick="document.getElementById('modal-entrada').style.display='flex'">+ Entrada</button>
+    </div>
+</div>
+
+<div class="tabs-bar">
+    <a href="{{ url_for('caixa', modo='dia') }}" class="tab {% if modo == 'dia' %}active{% endif %}">Dia</a>
+    <a href="{{ url_for('caixa', modo='periodo') }}" class="tab {% if modo == 'periodo' %}active{% endif %}">Periodo</a>
+    <form method="GET" action="{{ url_for('caixa') }}" style="display:inline">
+        <input type="hidden" name="modo" value="dia">
+        <input type="date" name="data" value="{{ data_sel }}" class="form-control-sm" onchange="this.form.submit()">
+    </form>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-info"><span>Entradas</span><h2>R$ {{ '%.2f'|format(entradas) }}</h2></div>
+        <div class="stat-icon green"><i class="fas fa-arrow-trend-up"></i></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info"><span>Saidas</span><h2>R$ {{ '%.2f'|format(saidas) }}</h2></div>
+        <div class="stat-icon red"><i class="fas fa-arrow-trend-down"></i></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info"><span>Saldo</span><h2>R$ {{ '%.2f'|format(saldo) }}</h2></div>
+        <div class="stat-icon blue"><i class="fas fa-dollar-sign"></i></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info"><span>Taxas pagas</span><h2>R$ {{ '%.2f'|format(taxas) }}</h2></div>
+        <div class="stat-icon yellow"><i class="fas fa-percent"></i></div>
+    </div>
+</div>
+
+<div class="card">
+    {% if movimentacoes %}
+    <table class="data-table">
+        <thead>
+            <tr><th>HORA</th><th>TIPO</th><th>DESCRICAO</th><th>FORMA PGTO</th><th>VALOR</th></tr>
+        </thead>
+        <tbody>
+            {% for m in movimentacoes %}
+            <tr>
+                <td>{{ m.data.strftime('%H:%M') }}</td>
+                <td><span class="badge {% if m.tipo == 'entrada' %}badge-success{% else %}badge-danger{% endif %}">{{ m.tipo|capitalize }}</span></td>
+                <td>{{ m.descricao }}</td>
+                <td>{{ m.forma_pagamento }}</td>
+                <td class="{% if m.tipo == 'entrada' %}text-success{% else %}text-danger{% endif %}"><strong>{% if m.tipo == 'saida' %}-{% endif %}R$ {{ '%.2f'|format(m.valor) }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-cash-register fa-3x"></i>
+        <h3>Nenhuma movimentacao</h3>
+        <p>Registre entradas e saidas para controlar seu caixa.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% if fechamentos %}
+<div class="card">
+    <h3><i class="fas fa-history"></i> Historico de Fechamentos</h3>
+    <table class="data-table">
+        <thead><tr><th>DATA</th><th>ENTRADAS</th><th>SAIDAS</th><th>SALDO</th></tr></thead>
+        <tbody>
+            {% for f in fechamentos %}
+            <tr>
+                <td>{{ f.data_fechamento.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td class="text-success">R$ {{ '%.2f'|format(f.total_entradas) }}</td>
+                <td class="text-danger">R$ {{ '%.2f'|format(f.total_saidas) }}</td>
+                <td><strong>R$ {{ '%.2f'|format(f.saldo) }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card"><h3><i class="fas fa-history"></i> Historico de Fechamentos</h3><p class="text-muted">Nenhum fechamento registrado ainda.</p></div>
+{% endif %}
+
+<!-- Modal Entrada -->
+<div id="modal-entrada" class="modal" style="display:none">
+    <div class="modal-content">
+        <div class="modal-header"><h3>Nova Entrada</h3><button onclick="this.closest('.modal').style.display='none'" class="modal-close">&times;</button></div>
+        <form method="POST" action="{{ url_for('caixa_entrada') }}">
+            <div class="form-group"><label>Descricao</label><input type="text" name="descricao" class="form-control" required></div>
+            <div class="form-group"><label>Valor (R$)</label><input type="number" step="0.01" name="valor" class="form-control" required></div>
+            <div class="form-group"><label>Forma de Pagamento</label>
+                <select name="forma_pagamento" class="form-control"><option>Dinheiro</option><option>PIX</option><option>Cartao Debito</option><option>Cartao Credito</option></select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Registrar Entrada</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Saida -->
+<div id="modal-saida" class="modal" style="display:none">
+    <div class="modal-content">
+        <div class="modal-header"><h3>Nova Saida</h3><button onclick="this.closest('.modal').style.display='none'" class="modal-close">&times;</button></div>
+        <form method="POST" action="{{ url_for('caixa_saida') }}">
+            <div class="form-group"><label>Descricao</label><input type="text" name="descricao" class="form-control" required></div>
+            <div class="form-group"><label>Valor (R$)</label><input type="number" step="0.01" name="valor" class="form-control" required></div>
+            <div class="form-group"><label>Forma de Pagamento</label>
+                <select name="forma_pagamento" class="form-control"><option>Dinheiro</option><option>PIX</option><option>Cartao Debito</option><option>Cartao Credito</option></select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Registrar Saida</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Estoque</h1>
+        <p>Cadastre e gerencie seus produtos</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('novo_produto') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Novo Produto</a>
+    </div>
+</div>
+
+<div class="tabs-bar">
+    <a href="{{ url_for('estoque') }}" class="tab {% if not categoria %}active{% endif %}">Todos ({{ total }})</a>
+    <a href="{{ url_for('estoque', categoria='peca') }}" class="tab {% if categoria == 'peca' %}active{% endif %}">Peças ({{ pecas }})</a>
+    <a href="{{ url_for('estoque', categoria='acessorio') }}" class="tab {% if categoria == 'acessorio' %}active{% endif %}">Acessórios ({{ acessorios }})</a>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" action="{{ url_for('estoque') }}">
+        <div class="input-icon">
+            <i class="fas fa-search"></i>
+            <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar por nome, codigo ou cod. barras..." class="form-control">
+        </div>
+        {% if categoria %}<input type="hidden" name="categoria" value="{{ categoria }}">{% endif %}
+    </form>
+</div>
+
+<div class="card">
+    <h3><i class="fas fa-boxes-stacked"></i> Produtos ({{ produtos|length }})</h3>
+    {% if produtos %}
+    <table class="data-table">
+        <thead>
+            <tr><th>NOME</th><th>CODIGO</th><th>CATEGORIA</th><th>CUSTO</th><th>VENDA</th><th>ESTOQUE</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for p in produtos %}
+            <tr>
+                <td><strong>{{ p.nome }}</strong></td>
+                <td>{{ p.codigo or '-' }}</td>
+                <td><span class="badge badge-info">{{ 'Peça' if p.categoria == 'peca' else 'Acessório' }}</span></td>
+                <td>R$ {{ '%.2f'|format(p.preco_custo) }}</td>
+                <td>R$ {{ '%.2f'|format(p.preco_venda) }}</td>
+                <td>
+                    <span class="{% if p.quantidade_estoque <= p.estoque_minimo %}text-danger{% else %}text-success{% endif %}">
+                        {{ p.quantidade_estoque }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{{ url_for('editar_produto', prod_id=p.id) }}" class="btn-icon-sm"><i class="fas fa-edit"></i></a>
+                    <form method="POST" action="{{ url_for('excluir_produto', prod_id=p.id) }}" style="display:inline" onsubmit="return confirm('Excluir produto?')">
+                        <button class="btn-icon-sm text-danger"><i class="fas fa-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-box fa-3x"></i>
+        <h3>Nenhum produto cadastrado</h3>
+        <p>Clique em "Novo Produto" para comecar</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

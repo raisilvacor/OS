@@ -1,0 +1,43 @@
+# __pycache__ / Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtualenvs
+venv/
+env/
+ENV/
+.venv/
+env.bak/
+venv.bak/
+
+# Logs
+*.log
+
+# SQLite / banco local (sera criado automaticamente no deploy)
+sistema.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploads locais do usuario (exceto se quiser versionar uma logo padrao)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.local
+.env.*.local

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Vendas</h1>
+        <p>Gerenciamento de vendas</p>
+    </div>
+    <a href="{{ url_for('nova_venda') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Nova Venda</a>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr><th>N VENDA</th><th>CLIENTE</th><th>FORMA PGTO</th><th>DATA</th><th>TOTAL</th></tr>
+        </thead>
+        <tbody>
+            {% for v in vendas %}
+            <tr>
+                <td><strong>{{ v.numero }}</strong></td>
+                <td>{{ v.cliente.nome if v.cliente else 'Consumidor' }}</td>
+                <td>{{ v.forma_pagamento }}</td>
+                <td>{{ v.criado_em.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td><strong class="text-primary">R$ {{ '%.2f'|format(v.valor_total) }}</strong></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="empty-state"><i class="fas fa-shopping-cart fa-3x"></i><p>Nenhuma venda registrada</p></td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

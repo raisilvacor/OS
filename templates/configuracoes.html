@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-cog"></i> Configuracoes</h1>
+    <p>Defina os dados da empresa e preferencias</p>
+</div>
+
+<form method="POST" action="{{ url_for('salvar_configuracao', secao='empresa') }}" enctype="multipart/form-data" class="card">
+    <h3><i class="fas fa-building"></i> Dados da Empresa</h3>
+    <div class="form-row">
+        <div class="form-group"><label>Nome da Empresa *</label><input type="text" name="nome_empresa" value="{{ config.nome_empresa }}" class="form-control" required></div>
+        <div class="form-group"><label>CNPJ / CPF</label><input type="text" name="cnpj_cpf" value="{{ config.cnpj_cpf }}" class="form-control"></div>
+    </div>
+    <div class="form-row">
+        <div class="form-group"><label>Telefone</label><input type="text" name="telefone" value="{{ config.telefone }}" class="form-control"></div>
+        <div class="form-group"><label>Email</label><input type="email" name="email" value="{{ config.email }}" class="form-control"></div>
+    </div>
+    <div class="form-group"><label>Endereco</label><input type="text" name="endereco" value="{{ config.endereco }}" class="form-control"></div>
+    <div class="form-group">
+        <label>Logo da Empresa</label>
+        {% if logo_url %}
+        <div class="logo-preview">
+            <img src="{{ logo_url }}" alt="Logo atual">
+            <small class="text-muted">Logo atual — envie um novo arquivo para substituir</small>
+        </div>
+        {% endif %}
+        <input type="file" name="logo" class="form-control" accept="image/png,image/jpeg,image/gif,image/webp">
+        <small class="text-muted">Formatos aceitos: PNG, JPG, GIF ou WEBP. Aparece no PDF da OS.</small>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar Alteracoes</button>
+</form>
+
+<form method="POST" action="{{ url_for('salvar_configuracao', secao='link') }}" class="card">
+    <h3><i class="fas fa-link"></i> Link Publico de Consulta</h3>
+    <p class="text-muted">Identificador unico para gerar links de acompanhamento.</p>
+    <div class="form-group"><label>Identificador (slug)</label><input type="text" name="link_publico_id" value="{{ config.link_publico_id }}" class="form-control" placeholder="minha-loja"></div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar Alteracoes</button>
+</form>
+
+<form method="POST" action="{{ url_for('salvar_configuracao', secao='estoque') }}" class="card">
+    <h3><i class="fas fa-boxes-stacked"></i> Controle de Estoque</h3>
+    <div class="form-group">
+        <label class="checkbox-label">
+            <input type="checkbox" name="controle_estoque_rigido" {% if config.controle_estoque_rigido %}checked{% endif %}>
+            Habilitar Controle de Estoque Rigido
+        </label>
+        <small class="text-muted">Quando ativado, o sistema bloqueara a venda quando nao houver estoque.</small>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar Alteracoes</button>
+</form>
+
+<form method="POST" action="{{ url_for('salvar_configuracao', secao='numeracao') }}" class="card">
+    <h3><i class="fas fa-hashtag"></i> Numeracao de OS</h3>
+    <div class="form-group"><label>Numero Inicial</label><input type="number" name="numero_inicial_os" value="{{ config.numero_inicial_os }}" class="form-control"></div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar Alteracoes</button>
+</form>
+
+<form method="POST" action="{{ url_for('salvar_configuracao', secao='taxas') }}" class="card">
+    <h3><i class="fas fa-percent"></i> Taxas de Recebimento (PIX e Cartoes)</h3>
+    <p class="text-muted">Configure as porcentagens de taxa para cada forma de pagamento.</p>
+    <div class="form-row">
+        <div class="form-group"><label>PIX (%)</label><input type="number" step="0.01" name="taxa_pix" value="{{ config.taxa_pix }}" class="form-control"></div>
+        <div class="form-group"><label>Debito (%)</label><input type="number" step="0.01" name="taxa_debito" value="{{ config.taxa_debito }}" class="form-control"></div>
+        <div class="form-group"><label>Credito a vista (%)</label><input type="number" step="0.01" name="taxa_credito_vista" value="{{ config.taxa_credito_vista }}" class="form-control"></div>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar Alteracoes</button>
+</form>
+
+<form method="POST" action="{{ url_for('salvar_configuracao', secao='termos') }}" class="card">
+    <h3><i class="fas fa-file-alt"></i> Termos de Impressao da OS</h3>
+    <div class="form-group"><label>Termos de Entrada</label><textarea name="termos_entrada" class="form-control" rows="6" placeholder="Termos exibidos no PDF de entrada (recebimento do aparelho)">{{ config.termos_entrada }}</textarea></div>
+    <div class="form-group"><label>Termos de Saida</label><textarea name="termos_saida" class="form-control" rows="6" placeholder="Termos exibidos no PDF de saida (entrega do aparelho). Use {garantia_dias} para inserir os dias de garantia.">{{ config.termos_saida }}</textarea></div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar Alteracoes</button>
+</form>
+
+<div class="card">
+    <h3><i class="fas fa-users-cog"></i> Usuarios</h3>
+    <table class="data-table">
+        <thead><tr><th>NOME</th><th>EMAIL</th><th>PERFIL</th><th>STATUS</th><th>ACOES</th></tr></thead>
+        <tbody>
+            {% for u in usuarios %}
+            <tr>
+                <td>{{ u.nome }}</td>
+                <td>{{ u.email }}</td>
+                <td><span class="badge badge-info">{{ u.perfil|capitalize }}</span></td>
+                <td><span class="badge {% if u.ativo %}badge-success{% else %}badge-danger{% endif %}">{{ 'Ativo' if u.ativo else 'Inativo' }}</span></td>
+                <td class="actions-cell">
+                    <button type="button" class="btn-icon-sm" title="Editar"
+                        onclick="abrirEditarUsuario({{ u.id }}, {{ u.nome|tojson }}, {{ u.email|tojson }}, {{ u.perfil|tojson }}, {{ u.ativo|tojson }})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    {% if u.id != current_user.id %}
+                    <form method="POST" action="{{ url_for('excluir_usuario', user_id=u.id) }}" style="display:inline"
+                        onsubmit="return confirm('Excluir o usuario {{ u.nome }}?')">
+                        <button type="submit" class="btn-icon-sm text-danger" title="Excluir"><i class="fas fa-trash"></i></button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h4 style="margin-top:20px">Adicionar Usuario</h4>
+    <form method="POST" action="{{ url_for('add_usuario') }}" class="inline-form">
+        <input type="text" name="nome" placeholder="Nome" class="form-control-sm" required>
+        <input type="email" name="email" placeholder="Email" class="form-control-sm" required>
+        <input type="password" name="senha" placeholder="Senha" class="form-control-sm" required>
+        <select name="perfil" class="form-control-sm"><option value="admin">Admin</option><option value="tecnico">Tecnico</option></select>
+        <button class="btn btn-sm btn-primary"><i class="fas fa-plus"></i> Adicionar</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3><i class="fas fa-lock"></i> Seguranca</h3>
+    <form method="POST" action="{{ url_for('alterar_senha') }}">
+        <div class="form-group"><label>Senha Atual</label><input type="password" name="senha_atual" class="form-control" required></div>
+        <div class="form-row">
+            <div class="form-group"><label>Nova Senha</label><input type="password" name="nova_senha" class="form-control" required></div>
+            <div class="form-group"><label>Confirmar Nova Senha</label><input type="password" name="confirmar_senha" class="form-control" required></div>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-key"></i> Alterar Senha</button>
+    </form>
+</div>
+
+<div id="modal-editar-usuario" class="modal" style="display:none">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-edit"></i> Editar Usuario</h3>
+            <button type="button" class="modal-close" onclick="fecharEditarUsuario()">&times;</button>
+        </div>
+        <form method="POST" id="form-editar-usuario" action="">
+            <div class="form-group"><label>Nome *</label><input type="text" name="nome" id="edit-nome" class="form-control" required></div>
+            <div class="form-group"><label>Email *</label><input type="email" name="email" id="edit-email" class="form-control" required></div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Perfil</label>
+                    <select name="perfil" id="edit-perfil" class="form-control">
+                        <option value="admin">Admin</option>
+                        <option value="tecnico">Tecnico</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label" style="margin-top:28px">
+                        <input type="checkbox" name="ativo" id="edit-ativo"> Usuario ativo
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Nova Senha</label>
+                <input type="password" name="nova_senha" class="form-control" placeholder="Deixe em branco para manter a atual">
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+                <button type="button" class="btn btn-outline" onclick="fecharEditarUsuario()">Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function abrirEditarUsuario(id, nome, email, perfil, ativo) {
+    document.getElementById('form-editar-usuario').action = '/configuracoes/usuario/' + id + '/editar';
+    document.getElementById('edit-nome').value = nome;
+    document.getElementById('edit-email').value = email;
+    document.getElementById('edit-perfil').value = perfil;
+    document.getElementById('edit-ativo').checked = ativo;
+    document.getElementById('modal-editar-usuario').style.display = 'flex';
+}
+function fecharEditarUsuario() {
+    document.getElementById('modal-editar-usuario').style.display = 'none';
+}
+document.getElementById('modal-editar-usuario').addEventListener('click', function(e) {
+    if (e.target === this) fecharEditarUsuario();
+});
+</script>
+{% endblock %}

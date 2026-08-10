@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <a href="{{ url_for('orcamentos') }}" class="btn-back"><i class="fas fa-arrow-left"></i></a>
+        <div>
+            <small>ORCAMENTO</small>
+            <h1>{{ orcamento.numero }}</h1>
+        </div>
+    </div>
+    <div class="header-actions">
+        <form method="POST" action="{{ url_for('status_orcamento', orc_id=orcamento.id) }}" style="display:inline">
+            <select name="status" class="form-control" onchange="this.form.submit()">
+                <option value="pendente" {% if orcamento.status == 'pendente' %}selected{% endif %}>Pendente</option>
+                <option value="aprovado" {% if orcamento.status == 'aprovado' %}selected{% endif %}>Aprovado</option>
+                <option value="recusado" {% if orcamento.status == 'recusado' %}selected{% endif %}>Recusado</option>
+            </select>
+        </form>
+        <form method="POST" action="{{ url_for('converter_orcamento_os', orc_id=orcamento.id) }}" style="display:inline">
+            <button class="btn btn-primary"><i class="fas fa-exchange-alt"></i> Converter em OS</button>
+        </form>
+    </div>
+</div>
+
+<div class="os-info-bar">
+    <div class="info-item"><small>CLIENTE</small><strong>{{ orcamento.cliente.nome }}</strong></div>
+    <div class="info-item"><small>TELEFONE</small><strong>{{ orcamento.cliente.telefone }}</strong></div>
+    <div class="info-item"><small>TOTAL</small><strong class="text-primary">R$ {{ '%.2f'|format(orcamento.valor_total) }}</strong></div>
+    <div class="info-item"><small>STATUS</small><span class="badge {% if orcamento.status == 'aprovado' %}badge-success{% elif orcamento.status == 'recusado' %}badge-danger{% else %}badge-warning{% endif %}">{{ orcamento.status|capitalize }}</span></div>
+</div>
+
+{% if orcamento.descricao %}
+<div class="card"><h3>Descricao</h3><p>{{ orcamento.descricao }}</p></div>
+{% endif %}
+
+<div class="card">
+    <h3>Itens do Orcamento</h3>
+    <table class="data-table">
+        <thead><tr><th>DESCRICAO</th><th>QTD</th><th>VALOR UNIT.</th><th>TOTAL</th></tr></thead>
+        <tbody>
+            {% for item in orcamento.itens %}
+            <tr>
+                <td>{{ item.descricao }}</td>
+                <td>{{ item.quantidade }}</td>
+                <td>R$ {{ '%.2f'|format(item.valor_unitario) }}</td>
+                <td><strong>R$ {{ '%.2f'|format(item.valor_total) }}</strong></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted">Nenhum item adicionado</td></tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr><td colspan="3" class="text-right"><strong>Total:</strong></td><td><strong class="text-primary">R$ {{ '%.2f'|format(orcamento.valor_total) }}</strong></td></tr>
+        </tfoot>
+    </table>
+
+    <form method="POST" action="{{ url_for('add_item_orcamento', orc_id=orcamento.id) }}" class="inline-form">
+        <input type="text" name="descricao" placeholder="Descricao" class="form-control-sm" required>
+        <input type="number" name="quantidade" value="1" min="1" class="form-control-sm" style="width:70px">
+        <input type="number" step="0.01" name="valor_unitario" placeholder="Valor" class="form-control-sm" style="width:100px">
+        <button class="btn btn-sm btn-primary"><i class="fas fa-plus"></i> Adicionar</button>
+    </form>
+</div>
+
+<p class="text-muted">Criado em {{ orcamento.criado_em.strftime('%d/%m/%Y as %H:%M') }}{% if orcamento.validade %} | Valido ate {{ orcamento.validade.strftime('%d/%m/%Y') }}{% endif %}</p>
+{% endblock %}

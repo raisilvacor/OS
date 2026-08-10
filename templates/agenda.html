@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-calendar-alt"></i> Agenda</h1>
+        <p>Organize seus compromissos e lembretes</p>
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('modal-evento').style.display='flex'"><i class="fas fa-plus"></i> Novo Evento</button>
+</div>
+
+<div class="agenda-grid">
+    <div class="card">
+        <h3>Proximos Eventos</h3>
+        {% for ev in eventos if not ev.concluido %}
+        <div class="evento-item {% if ev.concluido %}concluido{% endif %}" style="border-left: 4px solid {{ ev.cor }}">
+            <div class="evento-info">
+                <strong>{{ ev.titulo }}</strong>
+                <small>{{ ev.data_inicio.strftime('%d/%m/%Y %H:%M') }}</small>
+                {% if ev.descricao %}<p>{{ ev.descricao }}</p>{% endif %}
+                <span class="badge" style="background: {{ ev.cor }}20; color: {{ ev.cor }}">{{ ev.tipo|capitalize }}</span>
+            </div>
+            <div class="evento-actions">
+                <form method="POST" action="{{ url_for('concluir_evento', ev_id=ev.id) }}" style="display:inline">
+                    <button class="btn-icon-sm text-success" title="Concluir"><i class="fas fa-check"></i></button>
+                </form>
+                <form method="POST" action="{{ url_for('excluir_evento', ev_id=ev.id) }}" style="display:inline" onsubmit="return confirm('Excluir evento?')">
+                    <button class="btn-icon-sm text-danger" title="Excluir"><i class="fas fa-trash"></i></button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-calendar-check fa-3x"></i>
+            <p>Nenhum evento pendente</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h3>Concluidos</h3>
+        {% for ev in eventos if ev.concluido %}
+        <div class="evento-item concluido" style="border-left: 4px solid {{ ev.cor }}">
+            <div class="evento-info">
+                <strong><s>{{ ev.titulo }}</s></strong>
+                <small>{{ ev.data_inicio.strftime('%d/%m/%Y %H:%M') }}</small>
+            </div>
+            <div class="evento-actions">
+                <form method="POST" action="{{ url_for('concluir_evento', ev_id=ev.id) }}" style="display:inline">
+                    <button class="btn-icon-sm" title="Reabrir"><i class="fas fa-undo"></i></button>
+                </form>
+                <form method="POST" action="{{ url_for('excluir_evento', ev_id=ev.id) }}" style="display:inline" onsubmit="return confirm('Excluir?')">
+                    <button class="btn-icon-sm text-danger"><i class="fas fa-trash"></i></button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-muted">Nenhum evento concluido</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Modal Novo Evento -->
+<div id="modal-evento" class="modal" style="display:none">
+    <div class="modal-content">
+        <div class="modal-header"><h3>Novo Evento</h3><button onclick="this.closest('.modal').style.display='none'" class="modal-close">&times;</button></div>
+        <form method="POST" action="{{ url_for('novo_evento') }}">
+            <div class="form-group"><label>Titulo *</label><input type="text" name="titulo" class="form-control" required></div>
+            <div class="form-group"><label>Descricao</label><textarea name="descricao" class="form-control" rows="2"></textarea></div>
+            <div class="form-row">
+                <div class="form-group"><label>Data e Hora *</label><input type="datetime-local" name="data_inicio" class="form-control" required></div>
+                <div class="form-group"><label>Tipo</label>
+                    <select name="tipo" class="form-control"><option value="geral">Geral</option><option value="retirada">Retirada</option><option value="entrega">Entrega</option></select>
+                </div>
+            </div>
+            <div class="form-group"><label>Cor</label><input type="color" name="cor" value="#00bcd4" class="form-control" style="height:40px;padding:5px"></div>
+            <button type="submit" class="btn btn-primary btn-block">Criar Evento</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
